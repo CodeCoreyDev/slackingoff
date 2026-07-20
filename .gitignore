@@ -1,0 +1,14 @@
+node_modules
+dist
+.DS_Store
+
+# TanStack Router generated route tree
+src/routeTree.gen.ts
+
+# Local env (Supabase keys live here — never commit it)
+.env
+.env.local
+*.local
+
+# Claude Code local settings
+.claude/

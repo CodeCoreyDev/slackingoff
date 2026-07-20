@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand: muted blue. Desaturated slate-blue ramp, dark → light. */
+  --color-brand-950: #131c26;
+  --color-brand-900: #1c2a38;
+  --color-brand-800: #27394c;
+  --color-brand-700: #344b63;
+  --color-brand-600: #43607e;
+  --color-brand-500: #567697;
+  --color-brand-400: #7292af;
+  --color-brand-300: #96afc6;
+  --color-brand-200: #bccddd;
+  --color-brand-100: #dde7f0;
+
+  /* Surfaces: near-black charcoal with a hint of blue, Newgrounds-portal style. */
+  --color-ink-950: #101318;
+  --color-ink-900: #171b22;
+  --color-ink-800: #1f242e;
+  --color-ink-700: #2a303c;
+  --color-ink-600: #39404f;
+  --color-ink-300: #8b93a3;
+  --color-ink-200: #b4bac6;
+  --color-ink-100: #d8dce4;
+
+  --font-display: "Verdana", "Tahoma", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background-color: var(--color-ink-950);
+  color: var(--color-ink-100);
+  font-family: var(--font-display);
+}
+
+body {
+  min-height: 100vh;
+}

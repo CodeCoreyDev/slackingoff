@@ -1,0 +1,73 @@
+name: Build & Deploy
+
+on:
+  # Manual "Run workflow" button in the Actions tab.
+  workflow_dispatch:
+  # Daily refresh of the YouTube upload list (13:00 UTC ≈ 9:00 AM EDT).
+  schedule:
+    - cron: "0 13 * * *"
+  # Redeploy on code changes pushed to main.
+  push:
+    branches: [main]
+
+# Allow the workflow to publish to GitHub Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; let the newest run win.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Supabase config for the admin area. The anon key is public by design;
+      # row-level security is what protects the data. Set both as repo secrets
+      # (Settings → Secrets and variables → Actions).
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      VITE_RAWG_API_KEY: ${{ secrets.VITE_RAWG_API_KEY }}
+      # Project sites are served from /<repo>/. Remove this line if the site
+      # moves to a custom domain served from the apex.
+      BASE_PATH: /slackingoff/
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Pull the latest uploads from YouTube's public RSS feeds. If YouTube is
+      # unreachable the build still succeeds using the committed videos.json.
+      - name: Fetch latest videos
+        run: pnpm fetch-videos
+        continue-on-error: true
+
+      - run: pnpm build
+
+      # GitHub Pages serves 404.html for unknown paths — serving the app shell
+      # there lets client-side routes like /admin work on direct visits.
+      - run: cp dist/index.html dist/404.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
