@@ -31,9 +31,9 @@ jobs:
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
       VITE_RAWG_API_KEY: ${{ secrets.VITE_RAWG_API_KEY }}
-      # Project sites are served from /<repo>/. Remove this line if the site
-      # moves to a custom domain served from the apex.
-      BASE_PATH: /slackingoff/
+      # The custom domain (slackingoff.tv) serves from the apex, so the site
+      # builds with the default base path "/". If the domain ever goes away,
+      # set BASE_PATH: /slackingoff/ here to serve from the project subpath.
     steps:
       - uses: actions/checkout@v4
 
